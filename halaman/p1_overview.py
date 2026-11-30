@@ -18,15 +18,12 @@ k2.metric("Transaksi", fmt_int(len(trx)),
           help="Semua transaksi berbayar yang terjadi dalam periode, termasuk dari pelanggan lama.")
 k3.metric("Pendapatan", fmt_juta(trx["amount"].sum()),
           help=f"Total nilai transaksi berbayar dalam periode: {fmt_rp(trx['amount'].sum())}")
-k4.metric("Rata-rata transaksi", fmt_rp(trx["amount"].mean()),
-          help="Rata-rata nilai satu transaksi berbayar: total pendapatan dibagi jumlah transaksi.")
+k4.metric("Rata-rata transaksi", fmt_rp(trx["amount"].mean()))
 repeat = (pel["frequency"] > 1).mean() * 100
 k5.metric("Repeat", f"{repeat:.1f}%".replace(".", ","),
           help="Persentase pelanggan baru yang bertransaksi lebih dari satu kali.")
 
-# ---- Grafik ----
-g1, g2 = st.columns([3, 2])
-
+# ---- Grafik pendapatan ----
 bulanan = (trx.assign(bulan=trx["tgl"].dt.to_period("M").dt.to_timestamp())
               .groupby("bulan", as_index=False)
               .agg(pendapatan=("amount", "sum"), transaksi=("transaction_key", "count")))
@@ -38,16 +35,19 @@ fig1.update_coloraxes(showscale=False)
 fig1.update_layout(title="Pendapatan per bulan", margin=dict(t=50, b=10))
 fig1.update_xaxes(tickformat="%b %Y")
 fig1.update_yaxes(tickformat=",.0f")
-g1.plotly_chart(fig1, width="stretch")
+st.plotly_chart(fig1, width="stretch")
+st.caption("Juni 2025 (mulai 15 Juni) dan Agustus 2026 (sampai 16 Agustus) belum satu bulan penuh.")
 
+# ---- Grafik pelanggan per channel (di bawah grafik pendapatan) ----
 per_ch = (pel.groupby("channel_name", as_index=False)
              .agg(pelanggan=("customer_key", "count"))
              .sort_values("pelanggan"))
 fig2 = px.bar(per_ch, x="pelanggan", y="channel_name", orientation="h",
               labels={"pelanggan": "Jumlah pelanggan", "channel_name": ""})
 fig2.update_traces(marker_color=[warna_channel(c) for c in per_ch["channel_name"]])
-fig2.update_layout(title="Pelanggan per channel", margin=dict(t=50, b=10))
-g2.plotly_chart(fig2, width="stretch")
+fig2.update_layout(title="Pelanggan per channel", margin=dict(t=50, b=10),
+                   height=max(360, 32 * len(per_ch) + 90))
+st.plotly_chart(fig2, width="stretch")
 
 # ---- Tabel performa channel ----
 st.subheader("Performa channel")
@@ -75,7 +75,7 @@ st.dataframe(
     tabel, hide_index=True, width="stretch",
     column_config={
         "channel_name": "Channel",
-        "pelanggan": "Pelanggan baru",
+                "pelanggan": "Pelanggan baru",
         "transaksi": "Transaksi dalam periode",
         "pendapatan": "Pendapatan dalam periode",
         "rata_belanja": "Rata-rata belanja per pelanggan",
