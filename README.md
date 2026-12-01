@@ -4,7 +4,7 @@
 
 Versi online dashboard dapat dibuka di:
 
-**https://gipsyai-pro-dashboard-4mxfpbmhumcibchymzk9df.streamlit.app**
+**https://gipsyai-pro-dashboard.streamlit.app/**
 
 - Login memakai akun yang diberikan peneliti (username dan password tidak dicantumkan di repositori ini).
 - Versi online membaca **snapshot CSV** di folder `data_dashboard/`. Data memakai ID pelanggan anonim, tanpa nama, email, atau nomor telepon.
