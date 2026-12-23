@@ -71,9 +71,12 @@ tabel = perf.assign(
     akhir=perf["akhir"].dt.strftime("%d-%m-%Y"),
 )[["channel_name", "pelanggan", "transaksi", "pendapatan", "rata_belanja",
    "repeat", "setia", "awal", "akhir"]]
+# Kolom nomor urut di kolom paling kiri
+tabel.insert(0, "no", range(1, len(tabel) + 1))
 st.dataframe(
     tabel, hide_index=True, width="stretch",
     column_config={
+        "no": "No",
         "channel_name": "Channel",
                 "pelanggan": "Pelanggan baru",
         "transaksi": "Transaksi dalam periode",

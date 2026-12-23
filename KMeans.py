@@ -42,7 +42,7 @@ print("[K1b] Rata-rata     :", np.round(X.mean(axis=0), 6))
 print("[K1b] Simpangan baku:", np.round(X.std(axis=0), 6))
 
 #Langkah K2
-# ---- K2: coba K = 2..10 (Elbow + Silhouette) ----
+# ---- K2: coba K = 2..10 (Silhouette Score; Elbow tidak dipakai untuk menentukan K) ----
 import os
 import matplotlib
 matplotlib.use("Agg")
@@ -66,14 +66,15 @@ print("\n[K2] Perbandingan K")
 print(hasil_k.to_string(index=False))
 hasil_k.to_csv(os.path.join(HASIL, "k_evaluasi.csv"), index=False)
 
-fig, ax = plt.subplots(1, 2, figsize=(11, 4))
-ax[0].plot(hasil_k["K"], hasil_k["inertia"], marker="o")
-ax[0].set_title("Elbow Method (Inertia/WCSS)")
-ax[1].plot(hasil_k["K"], hasil_k["silhouette"], marker="o", color="green")
-ax[1].set_title("Silhouette Score (makin tinggi makin baik)")
-for a in ax:
-    a.set_xlabel("Jumlah klaster (K)")
-    a.grid(alpha=0.3)
+# Elbow Method tidak lagi dipakai untuk menentukan K (mengikuti catatan sidang);
+# grafik hanya menampilkan Silhouette Score. Nilai inertia tetap dihitung sebagai
+# referensi internal pada k_evaluasi.csv, tetapi tidak disajikan sebagai grafik.
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.plot(hasil_k["K"], hasil_k["silhouette"], marker="o", color="green")
+ax.set_title("Silhouette Score (makin tinggi makin baik)")
+ax.set_xlabel("Jumlah klaster (K)")
+ax.set_ylabel("Silhouette Score")
+ax.grid(alpha=0.3)
 plt.tight_layout()
 plt.savefig(os.path.join(HASIL, "k_evaluasi.png"), dpi=150)
 print("Grafik disimpan: hasil\\k_evaluasi.png")

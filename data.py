@@ -73,7 +73,7 @@ def muat_segmen():
 
 
 def muat_k_evaluasi():
-    """Hasil Elbow dan Silhouette untuk K = 2 sampai 10."""
+    """Hasil Silhouette Score untuk K = 2 sampai 10 (kolom inertia disimpan sebagai referensi internal, tidak ditampilkan)."""
     lokal = FOLDER.parent / "hasil" / "k_evaluasi.csv"
     if sumber() == "sql" and lokal.exists():
         return pd.read_csv(lokal)
